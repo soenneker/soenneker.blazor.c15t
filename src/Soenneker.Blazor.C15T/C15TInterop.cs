@@ -17,6 +17,8 @@ namespace Soenneker.Blazor.C15t;
 /// <inheritdoc cref="IC15tInterop"/>
 public sealed class C15tInterop : IC15tInterop
 {
+    private static readonly JsonElement _defaultOptions = JsonSerializer.SerializeToElement(new C15tOptions(), InteropJsonContext.Default.C15tOptions);
+
     private const string _modulePath = "./" + C15tConstants.InteropScript;
 
     private readonly IModuleImportUtil _moduleImportUtil;
@@ -40,7 +42,7 @@ public sealed class C15tInterop : IC15tInterop
         {
             IJSObjectReference module = await _moduleImportUtil.GetContentModuleReference(_modulePath, linked);
             C15tConsentState? state = await module.InvokeWithContextAsync("initialize", InteropJsonContext.Default.C15tConsentState, linked,
-                JsonSerializer.SerializeToElement(options ?? new C15tOptions(), InteropJsonContext.Default.C15tOptions));
+                options is null ? _defaultOptions : JsonSerializer.SerializeToElement(options, InteropJsonContext.Default.C15tOptions));
             _initialized = true;
             return state;
         }
